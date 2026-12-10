@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="شبیه‌سازی رویدادگسستهٔ تأمین مواد اولیه در زنجیرهٔ فولاد">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="presentation.css?v=panel-size">
+  <script defer src="presentation.js?v=panel-size"></script>
+  <title>شبیه‌سازی زنجیرهٔ تأمین فولاد</title>
+</head>
+<body>
+  <div class="presentation">
+    <header class="top">
+      <a class="brand" href="#chain"><i class="glyph layers" aria-hidden="true"></i> شبیه‌سازی سیستم‌ها</a>
+      <button type="button" class="quiet fullscreen" id="fullscreen"><i aria-hidden="true"></i><span>تمام‌صفحه</span></button>
+    </header>
+
+    <main class="screen" aria-label="ارائهٔ پژوهش زنجیرهٔ تأمین فولاد">
+      <figure class="model" id="model-figure" data-flow="supply" aria-labelledby="model-title">
+        <div class="model-frame" aria-hidden="true"></div>
+        <figcaption class="model-head">
+          <div class="model-heading"><i class="glyph layers" id="model-icon" aria-hidden="true"></i><strong id="model-title">جریان کارخانه و زنجیرهٔ فولاد</strong></div>
+          <div class="model-key"><i aria-hidden="true"></i><span id="model-key">جریان مواد</span></div>
+        </figcaption>
+
+        <div class="network" data-scenes="chain model demo" role="img" aria-label="تأمین‌کنندگان الف و ب مواد اولیه را به کارخانه می‌رسانند. کارخانه محصول را به مرکز توزیع می‌فرستد تا به مشتری برسد. مسیر پشتیبان محصول آماده مستقیماً به مرکز توزیع می‌رود.">
+          <div class="track main-track" aria-hidden="true"></div>
+          <div class="track reserve-track" aria-hidden="true"></div>
+          <div class="track reserve-turn" aria-hidden="true"></div>
+          <span class="junction" aria-hidden="true"></span>
+          <div class="track finished-turn" aria-hidden="true"></div>
+          <div class="flow-lines" aria-hidden="true">
+            <i class="flow-line inbound"></i>
+            <i class="flow-line outbound"></i>
+            <i class="flow-line distribution"></i>
+            <i class="flow-line backup-start"></i>
+            <i class="flow-line backup-turn"></i>
+            <i class="flow-line backup-arrival"></i>
+          </div>
+          <div class="node supplier"><i aria-hidden="true" class="icon stock"></i><b>تأمین الف</b><span>مواد اولیه</span></div>
+          <div class="node reserve"><i aria-hidden="true" class="icon stock"></i><b>تأمین ب</b><span>جبران مواد</span></div>
+          <div class="node factory"><i aria-hidden="true" class="icon mill"></i><b>کارخانه</b><span>تولید فولاد</span></div>
+          <div class="node hub"><i aria-hidden="true" class="icon warehouse"></i><b>مرکز توزیع</b><span>تیرآهن و میلگرد</span></div>
+          <div class="node market"><i aria-hidden="true" class="icon buyer"></i><b>مشتری</b><span>داخل و صادرات</span></div>
+          <div class="node finished"><i aria-hidden="true" class="icon stock"></i><b>پشتیبان محصول</b><span>محصول آماده</span></div>
+        </div>
+
+        <div class="exhibit event-art" data-scenes="events" hidden>
+          <div class="exhibit-caption"><i class="glyph clock" aria-hidden="true"></i> زمان نمونه، بر حسب روز</div>
+          <ol class="clock-line">
+            <li><b>۰</b><span>ثبت سفارش</span></li>
+            <li><b>۲</b><span>تحویل الف</span></li>
+            <li><b>۳</b><span>موعد دریافت</span></li>
+            <li><b>۴</b><span>تحویل ب</span></li>
+          </ol>
+          <div class="ledger">
+            <p><i class="dot teal" aria-hidden="true"></i> در رویداد دریافت، مقدار واقعی به وضعیت سفارش اضافه می‌شود.</p>
+            <p><i class="dot amber" aria-hidden="true"></i> در رویداد موعد، کسری همان لحظه ثبت می‌شود و در گزارش باقی می‌ماند.</p>
+          </div>
+        </div>
+
+        <div class="exhibit equation-art" data-scenes="equation" hidden>
+          <div class="equation-row">
+            <div class="exhibit-caption">تحقق سفارش اولیه</div>
+            <div class="formula" dir="ltr"><span class="mint">D<sub>nimtb</sub></span> = <span class="blue">ρ<sub>nmtb</sub></span> × A<sub>nimt</sub></div>
+            <p><bdi>A</bdi> سفارش اولیه، <bdi>ρ</bdi> نسبت تحقق در سناریو، <bdi>D</bdi> دریافت واقعی</p>
+          </div>
+          <div class="equation-row">
+            <div class="exhibit-caption">کسری در موعد</div>
+            <div class="formula" dir="ltr"><span class="gold">S<sub>due</sub></span> = max(0, A − R<sub>due</sub>)</div>
+            <p><bdi>R<sub>due</sub></bdi> مجموع دریافت اولیه و جبرانی تا لحظهٔ موعد است.</p>
+          </div>
+          <div class="equation-example"><span>مثال فرضی</span><strong><bdi dir="ltr">۱۰۰ × ۰٫۷۰ = ۷۰</bdi> تن دریافت</strong></div>
+        </div>
+
+        <div class="exhibit code-art" data-scenes="python" hidden>
+          <div class="code-head"><span><i class="glyph file" aria-hidden="true"></i><bdi>orders.py</bdi></span><span>منطق نمونهٔ یک سفارش</span></div>
+          <pre dir="ltr" tabindex="0"><code><span class="code-comment"># The deadline runs as a separate event.</span>
+<span class="mint">def</span> fulfill(env, order, supplier_a, supplier_b, log):
+    <span class="blue">yield env.timeout(supplier_a.lead_time)</span>
+    received = supplier_a.deliver(order.qty)
+    log.record(env.now, order.id, received)
+
+    remaining = max(0, order.qty - received)
+    <span class="gold">if remaining:</span>
+        reserved = supplier_b.reserve_up_to(remaining)
+        if reserved:
+            <span class="blue">yield env.timeout(supplier_b.lead_time)</span>
+            log.record(env.now, order.id, reserved)</code></pre>
+          <p>فرایند جداگانهٔ موعد، دریافت‌های ثبت‌شده تا آن لحظه را می‌خواند.</p>
+        </div>
+
+        <div class="exhibit repo-art" data-scenes="repo" hidden>
+          <div class="repo-root" dir="ltr"><i class="glyph folder" aria-hidden="true"></i><code>steel-supply-chain/</code></div>
+          <div class="repo-grid" id="repo-grid" dir="ltr">
+            <section><h3><i class="glyph folder" aria-hidden="true"></i><code>data/</code></h3><div class="repo-files"><code>raw/</code><code data-tools="pandas">processed/</code><code data-tools="numpy">synthetic/</code></div></section>
+            <section><h3><i class="glyph folder" aria-hidden="true"></i><code>simulation/</code></h3><div class="repo-files"><code data-tools="simpy">orders.py</code><code data-tools="simpy numpy">suppliers.py</code></div></section>
+            <section><h3><i class="glyph folder" aria-hidden="true"></i><code>optimization/</code></h3><div class="repo-files"><code data-tools="pyomo">sets.py</code><code data-tools="pyomo">parameters.py</code><code data-tools="pyomo">variables.py</code><code data-tools="pyomo">objectives.py</code><code data-tools="pyomo">constraints.py</code><code data-tools="pyomo">solver.py</code></div></section>
+            <section><h3><i class="glyph folder" aria-hidden="true"></i><code>experiments/</code></h3><div class="repo-files"><code data-tools="numpy pandas">baseline.py</code><code data-tools="numpy pandas">sensitivity.py</code><code data-tools="pyomo">pareto.py</code></div></section>
+            <section><h3><i class="glyph folder" aria-hidden="true"></i><code>tests/</code></h3><div class="repo-files"><code data-tools="pytest">test_balance.py</code><code data-tools="pytest">test_capacity.py</code></div></section>
+            <section><h3><i class="glyph folder" aria-hidden="true"></i><code>results/</code></h3><div class="repo-files"><code data-tools="pandas">tables/</code><code>figures/</code></div></section>
+          </div>
+          <div class="repo-entry" dir="ltr"><code><i class="glyph file" aria-hidden="true"></i>main.py</code><code><i class="glyph file" aria-hidden="true"></i>README.md</code><code><i class="glyph file" aria-hidden="true"></i>pyproject.toml</code></div>
+        </div>
+
+        <div class="exhibit chart-art" data-scenes="experiment" hidden>
+          <div class="chart-legend"><span><i class="dot teal" aria-hidden="true"></i>تا موعد روز ۳</span><span><i class="dot blue" aria-hidden="true"></i>تا پایان روز ۴</span></div>
+          <table class="comparison">
+            <caption>دریافت تجمعی کارخانه در سه حالت دمو (تن)</caption>
+            <thead><tr><th scope="col">تحویل الف</th><th scope="col">مقدار دریافت</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">کامل</th><td><span class="bars"><span style="--pct:100%">۱۰۰</span><span style="--pct:100%">۱۰۰</span></span></td></tr>
+              <tr><th scope="row">ناقص</th><td><span class="bars"><span style="--pct:70%">۷۰</span><span style="--pct:100%">۱۰۰</span></span></td></tr>
+              <tr><th scope="row">صفر</th><td><span class="bars"><span class="bar-zero" style="--pct:0%">۰</span><span style="--pct:30%">۳۰</span></span></td></tr>
+            </tbody>
+          </table>
+          <p class="chart-note">اعداد فرضی‌اند. ظرفیت تأمین جبرانی ۳۰ تن است.</p>
+        </div>
+
+        <div class="model-footer">
+          <ol class="plant-steps" data-scenes="chain model" aria-label="مراحل داخل کارخانه">
+            <li><i class="icon stock" aria-hidden="true"></i><b>دریافت مواد</b></li>
+            <li><i class="icon mill" aria-hidden="true"></i><b>تولید طبق سفارش</b></li>
+            <li><i class="icon warehouse" aria-hidden="true"></i><b>ارسال محصول</b></li>
+          </ol>
+          <div class="model-summary" id="model-summary">
+            <span class="status-light" aria-hidden="true"></span>
+            <p id="model-status">تمرکز شبیه‌سازی بر تأمین مواد تا دریافت در کارخانه است.</p>
+          </div>
+          <div class="model-stats" id="model-stats" hidden>
+            <dl>
+              <div><dt>ساعت شبیه‌سازی</dt><dd id="day">روز ۰</dd></div>
+              <div><dt>دریافت کارخانه</dt><dd id="received">۰ تن</dd></div>
+              <div><dt id="gap-label">ماندهٔ سفارش</dt><dd id="gap">۱۰۰ تن</dd></div>
+            </dl>
+            <div class="load-meter" id="load-meter" role="progressbar" aria-label="مقدار دریافت از ۱۰۰ تن" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <span class="original-fill"></span><span class="backup-fill"></span>
+            </div>
+            <ol class="timeline" aria-label="خط زمان سفارش"><li aria-current="step">روز ۰ · ثبت</li><li>روز ۲ · تحویل الف</li><li>روز ۳ · موعد</li><li>روز ۴ · پیگیری</li></ol>
+          </div>
+        </div>
+      </figure>
+
+      <div class="deck" id="deck" aria-label="اسلایدها">
+        <section class="slide" id="chain" aria-labelledby="chain-title">
+          <div class="slide-content">
+            <p class="kicker">درس شبیه‌سازی سیستم‌ها</p>
+            <h1 id="chain-title">شبیه‌سازی <span>زنجیرهٔ تأمین فولاد</span></h1>
+            <p class="lead intro-question">اگر ۷۰ تن از سفارش ۱۰۰ تنی برسد، کارخانه چه مقدار از کسری را تا موعد جبران می‌کند؟</p>
+            <p class="byline">امیرحسین مرادیان</p>
+            <button type="button" class="primary" data-goto="model">ورود به مدل</button>
+          </div>
+        </section>
+
+        <section class="slide" id="model" aria-labelledby="scope-title" inert>
+          <div class="slide-content">
+            <p class="kicker">مرز مدل</p>
+            <h2 id="scope-title">از سفارش محصول تا دریافت مواد</h2>
+            <p class="lead">از سفارش میلگرد یا تیرآهن، نیاز مواد اولیه را با ضرایب مصرف محاسبه می‌کنیم. سپس سفارش خرید و محموله‌های آن را تا کارخانه دنبال می‌کنیم.</p>
+            <dl class="facts">
+              <div><dt>ورودی</dt><dd>مقدار محصول، ضرایب مصرف مواد، موعد و ظرفیت تأمین</dd></div>
+              <div><dt>عدم‌قطعیت</dt><dd>نسبت تحقق سفارش و زمان رسیدن محموله</dd></div>
+              <div><dt>وضعیت</dt><dd>مقدار سفارش‌داده‌شده، دریافت تجمعی و ماندهٔ سفارش</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="slide" id="events" aria-labelledby="events-title" inert>
+          <div class="slide-content">
+            <p class="kicker">شبیه‌سازی رویدادگسسته</p>
+            <h2 id="events-title">ساعت شبیه‌سازی چه وقت جلو می‌رود؟</h2>
+            <ol class="event-list">
+              <li><b>ثبت سفارش</b><span>شناسه، مقدار، تأمین‌کننده و موعد تعیین می‌شوند.</span></li>
+              <li><b>مشاهدهٔ تحویل</b><span>حجم تحویل کامل، ناقص یا صفر مشخص می‌شود.</span></li>
+              <li><b>جبران کسری</b><span>پس از مشاهدهٔ کسری، به‌اندازهٔ ظرفیت آزاد تأمین‌کنندهٔ جایگزین خرید می‌کنیم.</span></li>
+              <li><b>رسیدن موعد</b><span>مقدار دریافت‌شده تا موعد و وضعیت تکمیل ثبت می‌شوند.</span></li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="slide" id="equation" aria-labelledby="equation-title" inert>
+          <div class="slide-content">
+            <p class="kicker">منطق محاسباتی</p>
+            <h2 id="equation-title">چه مقدار واقعاً می‌رسد؟</h2>
+            <p class="lead">در هر سناریو، نسبت تحقق <bdi>ρ</bdi> بین صفر و یک است. هنگام ثبت سفارش، مقدار این نسبت برای خریدار نامعلوم است.</p>
+            <dl class="facts">
+              <div><dt>دریافت اولیه</dt><dd>مقدار سفارش ضرب‌در نسبت تحقق</dd></div>
+              <div><dt>سفارش جبرانی</dt><dd>حداقلِ کسری مشاهده‌شده و ظرفیت آزاد تأمین‌کنندهٔ جایگزین</dd></div>
+              <div><dt>کسری در موعد</dt><dd>ماندهٔ سفارش در لحظهٔ رسیدن موعد</dd></div>
+            </dl>
+            <p class="footnote"><bdi>n, i, m, t, b</bdi> به‌ترتیب تأمین‌کننده، کارخانه، ماده، دوره و سناریو هستند.</p>
+            <p class="footnote">برای حمل مستقل ۷۰ و ۳۰ تن، کامیون ۲۰ تنی به‌ترتیب ۴ و ۲ سفر لازم دارد. هزینهٔ ثابت با تعداد سفر محاسبه می‌شود.</p>
+          </div>
+        </section>
+
+        <section class="slide demo" id="demo" aria-labelledby="demo-title" inert>
+          <div class="slide-content">
+            <p class="kicker">دموی تعاملی با اعداد فرضی</p>
+            <h2 id="demo-title">یک سفارش ۱۰۰ تنی</h2>
+            <fieldset>
+              <legend>نتیجهٔ تحویل تأمین الف</legend>
+              <label class="choice"><input type="radio" name="fulfillment" value="100"><span>کامل</span></label>
+              <label class="choice"><input type="radio" name="fulfillment" value="70" checked><span>ناقص</span></label>
+              <label class="choice"><input type="radio" name="fulfillment" value="0"><span>صفر</span></label>
+            </fieldset>
+            <div class="demo-event" aria-live="polite" aria-atomic="true">
+              <h3 id="event-title">سفارش ثبت شد</h3>
+              <p id="event-detail">کارخانه ۱۰۰ تن سفارش می‌دهد. موعد دریافت روز سوم است.</p>
+            </div>
+            <div class="controls">
+              <button type="button" class="primary" id="next-event">رویداد بعدی</button>
+              <button type="button" class="secondary" id="reset-demo">از ابتدا</button>
+            </div>
+            <p class="footnote">تأمین ب حداکثر ۳۰ تن را در روز چهارم می‌رساند.</p>
+          </div>
+        </section>
+
+        <section class="slide" id="python" aria-labelledby="python-title" inert>
+          <div class="slide-content">
+            <p class="kicker">پیاده‌سازی در پایتون</p>
+            <h2 id="python-title">از نمونه‌گیری تا خروجی</h2>
+            <ol class="library-steps">
+              <li><i class="glyph layers blue" aria-hidden="true"></i><div><h3><bdi>NumPy</bdi> · ورودی سناریو</h3><p>نسبت تحقق و زمان تحویل را با بذر تصادفی ثبت‌شده نمونه‌گیری می‌کنیم.</p></div></li>
+              <li><i class="glyph clock mint" aria-hidden="true"></i><div><h3><bdi>SimPy</bdi> · اجرای رویدادها</h3><p>زمان ورود سفارش، دریافت محموله، رزرو ظرفیت جبرانی و موعد را مدیریت می‌کنیم.</p></div></li>
+              <li><i class="glyph file gold" aria-hidden="true"></i><div><h3><bdi>pandas</bdi> · ثبت و تحلیل</h3><p>هر محموله را با شناسهٔ سفارش، زمان، مقدار و تأمین‌کننده ثبت می‌کنیم.</p></div></li>
+            </ol>
+            <p class="footnote">فرض‌های تولید دادهٔ مصنوعی را ثبت و داده‌ها را جدا از مشاهدات واقعی نگه می‌داریم.</p>
+          </div>
+        </section>
+
+        <section class="slide" id="repo" aria-labelledby="repo-title" inert>
+          <div class="slide-content">
+            <p class="kicker">ساختار پیشنهادی مخزن</p>
+            <h2 id="repo-title">هر کتابخانه در کدام فایل؟</h2>
+            <div class="repo-tools" aria-label="برجسته کردن محل استفادهٔ کتابخانه‌ها">
+              <button type="button" data-library="numpy" aria-pressed="false"><i class="dot blue" aria-hidden="true"></i>NumPy</button>
+              <button type="button" data-library="simpy" aria-pressed="true"><i class="dot teal" aria-hidden="true"></i>SimPy</button>
+              <button type="button" data-library="pandas" aria-pressed="false"><i class="dot amber" aria-hidden="true"></i>pandas</button>
+              <button type="button" data-library="pyomo" aria-pressed="false"><i class="dot purple" aria-hidden="true"></i>Pyomo</button>
+              <button type="button" data-library="pytest" aria-pressed="false"><i class="dot rose" aria-hidden="true"></i>pytest</button>
+            </div>
+            <p class="repo-description" id="repo-description" aria-live="polite">در <bdi>orders.py</bdi> چرخهٔ سفارش و موعد را پیاده می‌کنیم. در <bdi>suppliers.py</bdi> زمان تحویل و ظرفیت تأمین‌کننده را مدل می‌کنیم.</p>
+          </div>
+        </section>
+
+        <section class="slide" id="experiment" aria-labelledby="experiment-title" inert>
+          <div class="slide-content">
+            <p class="kicker">طراحی آزمایش</p>
+            <h2 id="experiment-title">دو سیاست خرید، شرایط یکسان</h2>
+            <p class="lead">تخصیص تصادفی را با تخصیص مبتنی بر هزینه، ظرفیت و سابقهٔ تحویل مقایسه می‌کنیم.</p>
+            <dl class="facts">
+              <div><dt>مقایسهٔ زوجی</dt><dd>همان سفارش‌ها و سناریوهای اختلال برای هر دو سیاست، طی تکرارهای مستقل</dd></div>
+              <div><dt>معیارها</dt><dd>کسری در موعد، سهم سفارش‌های کامل و به‌موقع، هزینهٔ خرید و حمل</dd></div>
+              <div><dt>حساسیت</dt><dd>احتمال تحویل ناقص، ظرفیت جبرانی و ظرفیت بار کامیون</dd></div>
+            </dl>
+            
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="bottom">
+      <span class="key-hint"><kbd>↑</kbd> <kbd>↓</kbd> برای جابه‌جایی</span>
+      <nav class="slide-nav" aria-label="رفتن به اسلاید">
+        <a href="#chain" aria-label="زنجیره" aria-current="page"><span>زنجیره</span></a>
+        <a href="#model" aria-label="مدل"><span>مدل</span></a>
+        <a href="#events" aria-label="رویدادها"><span>رویدادها</span></a>
+        <a href="#equation" aria-label="معادله"><span>معادله</span></a>
+        <a href="#demo" aria-label="دمو"><span>دمو</span></a>
+        <a href="#python" aria-label="پایتون"><span>پایتون</span></a>
+        <a href="#repo" aria-label="مخزن"><span>مخزن</span></a>
+        <a href="#experiment" aria-label="آزمایش"><span>آزمایش</span></a>
+      </nav>
+      <div class="arrows">
+        <button id="prev-slide" type="button" aria-label="اسلاید قبل" aria-disabled="true">→</button>
+        <span id="slide-count" aria-live="polite">۱ از ۸</span>
+        <button id="next-slide" type="button" aria-label="اسلاید بعد">←</button>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
