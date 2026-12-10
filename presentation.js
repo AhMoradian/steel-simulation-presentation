@@ -42,7 +42,7 @@ const scenes = {
   demo: ["ردیابی سفارش ۱۰۰ تنی", "", "", "order", "", "layers"],
   python: ["چرخهٔ سفارش در SimPy", "", "", "material", "", "file"],
   repo: ["نقشهٔ فایل‌های پروژه", "", "", "material", "", "folder"],
-  experiment: ["خروجی نمونهٔ شبیه‌سازی", "", "", "material", "", "chart"]
+  experiment: ["نمونهٔ فرضی دریافت مواد", "", "", "material", "", "chart"]
 };
 
 let active = -1;
